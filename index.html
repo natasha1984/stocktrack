@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📈 StockTrack - 股票加密货币追踪</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">📈</span>
+                <span class="logo-text">StockTrack</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-view="dashboard">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">仪表盘</span>
+                </button>
+                <button class="nav-item" data-view="stocks">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">股票</span>
+                </button>
+                <button class="nav-item" data-view="crypto">
+                    <span class="nav-icon">🪙</span>
+                    <span class="nav-text">加密货币</span>
+                </button>
+                <button class="nav-item" data-view="portfolio">
+                    <span class="nav-icon">💼</span>
+                    <span class="nav-text">投资组合</span>
+                </button>
+                <button class="nav-item" data-view="alerts">
+                    <span class="nav-icon">🔔</span>
+                    <span class="nav-text">价格提醒</span>
+                </button>
+                <button class="nav-item" data-view="news">
+                    <span class="nav-icon">📰</span>
+                    <span class="nav-text">财经新闻</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="market-status">
+                    <span class="status-dot" id="marketStatus"></span>
+                    <span id="marketStatusText">市场已关闭</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="搜索股票代码或名称...">
+                    <div id="searchResults" class="search-results"></div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-icon" id="refreshBtn" title="刷新数据">🔄</button>
+                    <button class="btn btn-primary" id="addAssetBtn">+ 添加资产</button>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="dashboard" class="view active">
+                <div class="dashboard-grid">
+                    <!-- Portfolio Summary -->
+                    <div class="card portfolio-summary">
+                        <h3>💼 投资组合总览</h3>
+                        <div class="summary-stats">
+                            <div class="stat">
+                                <span class="stat-label">总资产</span>
+                                <span class="stat-value" id="totalValue">$0.00</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">今日盈亏</span>
+                                <span class="stat-value" id="dailyChange">$0.00</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">收益率</span>
+                                <span class="stat-value" id="totalReturn">0.00%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Watchlist -->
+                    <div class="card watchlist">
+                        <div class="card-header">
+                            <h3>👀 自选列表</h3>
+                            <button class="btn btn-small" id="addToWatchlist">+ 添加</button>
+                        </div>
+                        <div class="watchlist-items" id="watchlistItems">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <!-- Top Movers -->
+                    <div class-card top-movers">
+                        <h3>🔥 今日涨跌幅</h3>
+                        <div class="movers-tabs">
+                            <button class="tab active" data-movers="gainers">涨幅榜</button>
+                            <button class="tab" data-movers="losers">跌幅榜</button>
+                        </div>
+                        <div class="movers-list" id="moversList">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <!-- Quick Charts -->
+                    <div class="card quick-chart">
+                        <h3>📈 快速图表</h3>
+                        <div class="chart-container">
+                            <canvas id="quickChart"></canvas>
+                        </div>
+                        <div class="chart-controls">
+                            <button class="btn btn-small" data-range="1D">1天</button>
+                            <button class="btn btn-small active" data-range="1W">1周</button>
+                            <button class="btn btn-small" data-range="1M">1月</button>
+                            <button class="btn btn-small" data-range="1Y">1年</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stocks View -->
+            <section id="stocks" class="view">
+                <div class="section-header">
+                    <h2>📊 股票市场</h2>
+                    <div class="filter-tabs">
+                        <button class="tab active" data-filter="all">全部</button>
+                        <button class="tab" data-filter="tech">科技</button>
+                        <button class="tab" data-filter="finance">金融</button>
+                        <button class="tab" data-filter="health">医疗</button>
+                        <button class="tab" data-filter="energy">能源</button>
+                    </div>
+                </div>
+                <div class="stocks-grid" id="stocksGrid">
+                    <!-- Dynamically populated -->
+                </div>
+            </section>
+
+            <!-- Crypto View -->
+            <section id="crypto" class="view">
+                <div class="section-header">
+                    <h2>🪙 加密货币</h2>
+                    <div class="filter-tabs">
+                        <button class="tab active" data-filter="all">全部</button>
+                        <button class="tab" data-filter="major">主流币</button>
+                        <button class="tab" data-filter="defi">DeFi</button>
+                        <button class="tab" data-filter="metaverse">元宇宙</button>
+                    </div>
+                </div>
+                <div class="crypto-grid" id="cryptoGrid">
+                    <!-- Dynamically populated -->
+                </div>
+            </section>
+
+            <!-- Portfolio View -->
+            <section id="portfolio" class="view">
+                <div class="section-header">
+                    <h2>💼 我的投资组合</h2>
+                    <button class="btn btn-primary" id="addPositionBtn">+ 添加持仓</button>
+                </div>
+                <div class="portfolio-details">
+                    <div class="portfolio-chart">
+                        <canvas id="allocationChart"></canvas>
+                    </div>
+                    <div class="portfolio-list">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>资产</th>
+                                    <th>数量</th>
+                                    <th>买入价</th>
+                                    <th>当前价</th>
+                                    <th>盈亏</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="portfolioTable">
+                                <!-- Dynamically populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Alerts View -->
+            <section id="alerts" class="view">
+                <div class="section-header">
+                    <h2>🔔 价格提醒</h2>
+                    <button class="btn btn-primary" id="createAlertBtn">+ 创建提醒</button>
+                </div>
+                <div class="alerts-list" id="alertsList">
+                    <!-- Dynamically populated -->
+                </div>
+            </section>
+
+            <!-- News View -->
+            <section id="news" class="view">
+                <div class="section-header">
+                    <h2>📰 财经新闻</h2>
+                </div>
+                <div class="news-grid" id="newsGrid">
+                    <!-- Dynamically populated -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Asset Modal -->
+    <div class="modal" id="addAssetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加资产</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>资产类型</label>
+                    <select id="assetType">
+                        <option value="stock">股票</option>
+                        <option value="crypto">加密货币</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>代码</label>
+                    <input type="text" id="assetSymbol" placeholder="例如: AAPL, BTC">
+                </div>
+                <div class="form-group">
+                    <label>数量</label>
+                    <input type="number" id="assetQuantity" placeholder="数量">
+                </div>
+                <div class="form-group">
+                    <label>买入价格</label>
+                    <input type="number" id="assetPrice" placeholder="买入价格" step="0.01">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelAddAsset">取消</button>
+                <button class="btn btn-primary" id="confirmAddAsset">添加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
