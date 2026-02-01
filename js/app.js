@@ -721,14 +721,42 @@ const StockTrack = {
         }, 1500);
     },
     
-    // API Functions
+    // API Functions - Real Yahoo Finance API
     async fetchQuote(symbol, type) {
-        // Demo data - in production, use real APIs
+        try {
+            const response = await fetch(
+                `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=1d&range=1d`
+            );
+            const data = await response.json();
+            
+            if (data.chart.result) {
+                const result = data.chart.result[0];
+                const meta = result.meta;
+                const prevClose = meta.chartPreviousClose || meta.previousClose;
+                const currentPrice = meta.regularMarketPrice;
+                const change = ((currentPrice - prevClose) / prevClose) * 100;
+                
+                return {
+                    symbol: symbol,
+                    name: meta.longName || symbol,
+                    price: currentPrice,
+                    change: change,
+                    volume: meta.regularMarketVolume
+                };
+            }
+        } catch (error) {
+            console.error(`Error fetching ${symbol}:`, error);
+        }
+        
+        // Fallback to demo data
         const demoQuotes = {
             'AAPL': { symbol: 'AAPL', name: 'Apple Inc.', price: 259.48, change: 0.46 },
             'GOOGL': { symbol: 'GOOGL', name: 'Alphabet Inc.', price: 172.35, change: -0.52 },
-            'BTC': { symbol: 'BTC', name: 'Bitcoin', price: 78931.66, change: -5.93 },
-            'ETH': { symbol: 'ETH', name: 'Ethereum', price: 2449.42, change: -9.04 }
+            'MSFT': { symbol: 'MSFT', name: 'Microsoft Corp.', price: 428.72, change: 1.23 },
+            'AMZN': { symbol: 'AMZN', name: 'Amazon.com Inc.', price: 178.25, change: 1.87 },
+            'NVDA': { symbol: 'NVDA', name: 'NVIDIA Corp.', price: 188.52, change: 5.23 },
+            'TSLA': { symbol: 'TSLA', name: 'Tesla Inc.', price: 248.50, change: -3.45 },
+            'META': { symbol: 'META', name: 'Meta Platforms', price: 672.97, change: -2.18 }
         };
         
         return demoQuotes[symbol] || { symbol, name: symbol, price: 0, change: 0 };
@@ -758,14 +786,13 @@ const StockTrack = {
         statusText.textContent = this.marketStatus === 'open' ? '市场已开盘' : '市场已关闭';
     },
     
-    // Auto Refresh
+    // Auto Refresh - Real-time updates every 30 seconds
     startAutoRefresh() {
-        // Refresh every 5 minutes
         setInterval(() => {
-            if (this.currentView === 'dashboard') {
+            if (this.currentView === 'dashboard' || this.currentView === 'stocks') {
                 this.refreshAllData();
             }
-        }, 300000);
+        }, 30000);
     },
     
     // Filter
